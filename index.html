@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DB-BATU School System</title>
+<style>
+  :root { --blue:#173f7a; --gold:#f2b705; --ink:#172033; --bg:#eef2f8; --card:#fff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  [hidden] { display:none !important; }
+  body { font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--blue); color:#fff; padding:18px 24px; border-bottom:5px solid var(--gold); }
+  header h1 { font-size:1.25rem; }
+  main { max-width:720px; margin:32px auto; padding:0 16px; }
+  .panel { background:var(--card); border-radius:10px; padding:24px; max-width:380px; margin:auto; }
+  h2 { margin-bottom:16px; }
+  button { font:inherit; cursor:pointer; border:0; border-radius:6px; padding:11px 16px; background:var(--blue); color:#fff; }
+  button.wide { width:100%; margin-top:10px; }
+  button.link { background:none; color:var(--blue); text-decoration:underline; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  label { display:block; margin-top:12px; }
+  input { width:100%; font:inherit; padding:10px; margin-top:4px; border:1px solid #9aa6bd; border-radius:6px; }
+  #error { color:#b00020; min-height:1.5em; margin-top:8px; }
+  ul { list-style:none; display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); margin:16px 0; }
+  li { background:var(--card); border-left:4px solid var(--gold); padding:16px; border-radius:6px; }
+  small { display:block; margin-top:16px; color:#4a556b; }
+</style>
+</head>
+<body>
+<header><h1>Don Bosco Catholic School, Batu</h1></header>
+<main>
+  <section id="roleView" class="panel">
+    <h2>Who are you?</h2>
+    <button class="wide" data-role="student">Student</button>
+    <button class="wide" data-role="teacher">Teacher</button>
+    <button class="wide" data-role="admin">Admin</button>
+  </section>
+
+  <section id="loginView" class="panel" hidden>
+    <h2 id="loginTitle"></h2>
+    <form id="loginForm">
+      <label>Username <input id="username" autocomplete="username" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <p id="error" role="alert"></p>
+      <button class="wide">Log in</button>
+    </form>
+    <button class="link" id="back">Choose a different role</button>
+    <small id="hint"></small>
+  </section>
+
+  <section id="dashView" hidden>
+    <h2 id="welcome"></h2>
+    <ul id="cards"></ul>
+    <button id="logout">Log out</button>
+  </section>
+</main>
+
+<script>
+// DEMO ONLY: anyone can read these in the browser. Never put real accounts here.
+const users = {
+  student: { username:"student1", password:"demo123", name:"Demo Student",
+    cards:["Academic records","Class schedule","Learning materials","Notices","Assignments","Fees and payments"] },
+  teacher: { username:"teacher1", password:"demo123", name:"Demo Teacher",
+    cards:["My classes","Teaching timetable","Enter grades","Class notices","Learning materials","Assignments"] },
+  admin: { username:"admin1", password:"demo123", name:"Demo Admin",
+    cards:["Student registration","Teacher accounts","Grade approvals","Announcements","Fee verification","Complaints"] }
+};
+
+const $ = id => document.getElementById(id);
+let role = null;
+
+function show(view) {
+  ["roleView","loginView","dashView"].forEach(id => $(id).hidden = id !== view);
+}
+
+document.querySelectorAll("[data-role]").forEach(button => {
+  button.onclick = () => {
+    role = button.dataset.role;
+    $("loginTitle").textContent = button.textContent + " login";
+    $("hint").textContent = `Demo account: ${users[role].username} / ${users[role].password}`;
+    $("loginForm").reset();
+    $("error").textContent = "";
+    show("loginView");
+    $("username").focus();
+  };
+});
+
+$("loginForm").onsubmit = event => {
+  event.preventDefault();
+  const user = users[role];
+  if ($("username").value.trim() !== user.username || $("password").value !== user.password) {
+    $("error").textContent = "Wrong username or password. Try again.";
+    return;
+  }
+  $("welcome").textContent = "Welcome, " + user.name;
+  $("cards").replaceChildren(...user.cards.map(text => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    return item;
+  }));
+  $("loginForm").reset();
+  show("dashView");
+};
+
+$("back").onclick = () => show("roleView");
+$("logout").onclick = () => { role = null; show("roleView"); };
+</script>
+</body>
+</html>
